@@ -63,19 +63,19 @@ const App = () => {
     }
   };
   async function getResponse() {
-  if (loading) return; // prevent double click
+    if (loading) return; // prevent double click
 
-  if (prompt.trim() === "") {
-    toast.error("Please enter a prompt!");
-    return;
-  }
+    if (prompt.trim() === "") {
+      toast.error("Please enter a prompt!");
+      return;
+    }
 
-  const currentPrompt = prompt; // store prompt
-  setPrompt(""); // ✅ clear input immediately
-  setLoading(true);
+    const currentPrompt = prompt; // store prompt
+    setPrompt(""); // ✅ clear input immediately
+    setLoading(true);
 
-  try {
-   const text_prompt = `
+    try {
+      const text_prompt = `
 You are an expert frontend developer and UI/UX designer.
 
 Below is the CURRENT website HTML code:
@@ -96,20 +96,18 @@ User update request:
 ${currentPrompt}
 `;
 
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: text_prompt,
+      });
 
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: text_prompt,
-    });
-
-    setCode(extractCode(response.text)); // ✅ updates website
-  } catch (err) {
-    toast.error("Something went wrong. Try again!");
-  } finally {
-    setLoading(false);
+      setCode(extractCode(response.text)); // ✅ updates website
+    } catch (err) {
+      toast.error("Something went wrong. Try again!");
+    } finally {
+      setLoading(false);
+    }
   }
-}
-
 
   const openInNewTab = () => {
     const blob = new Blob([code], { type: "text/html" });
@@ -133,7 +131,7 @@ ${currentPrompt}
     >
       <Navbar theme={theme} toggleTheme={toggleTheme} />
 
-      <div className="container mx-auto px-[120px] py-[40px]">
+      <div className="container mx-auto px-4 sm:px-6 md:px-12 lg:px-[120px] py-6 md:py-[40px]">
         <h3 className="text-[30px] font-[700]">
           Create beautiful websites with{" "}
           <span className="bg-gradient-to-br from-violet-400 to-purple-600 bg-clip-text text-transparent">
@@ -144,7 +142,7 @@ ${currentPrompt}
           Describe your website and AI will code for you.
         </p>
 
-        <div className="inputBox">
+        <div className="inputBox w-full md:w-[40vw]">
           <textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
@@ -161,30 +159,36 @@ ${currentPrompt}
           )}
         </div>
 
-        <p className="text-[20px] font-[700] mt-[10vh]">
+        <p className="text-[20px] font-[700] mt-[18vh]">
           Your AI-Generated Website will appear here.
         </p>
+        
+      </div>
+      
+       <div className="preview w-full max-w-[1200px] mx-auto mt-10">
 
-        <div className="preview">
-          <div className="header w-full h-[70px]">
+          <div className="header w-full min-h-[70px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 md:px-[50px]">
             <h3 className="font-bold text-[16px]">Live Preview</h3>
-            <div className="icons flex items-center gap-[15px]">
+
+            <div className="icons flex flex-wrap items-center gap-2 sm:gap-3">
               <div
                 onClick={openInNewTab}
                 className="icon !w-[auto] !p-[12px] flex items-center gap-[10px]"
               >
-                Open in new tab <ImNewTab />
+                <span className="hidden sm:inline">Open in new tab</span>
+                <ImNewTab />
               </div>
 
               <div
                 onClick={downloadCode}
                 className="icon !w-[auto] !p-[12px] flex items-center gap-[10px]"
               >
-                Download <IoMdDownload />
+                <span className="hidden sm:inline">Download</span>
+                <IoMdDownload />
               </div>
               <div
                 onClick={() => setIsShowCode(!isShowCode)}
-                className="icon !w-[auto] !p-[12px] flex items-center gap-[10px]"
+                className="icon !w-[auto] p-2 sm:p-[12px] flex items-center gap-2"
               >
                 {isShowCode ? "Hide Code" : "Show & Edit Code"}{" "}
                 {isShowCode ? <FaEyeSlash /> : <BiSolidShow />}
@@ -192,7 +196,7 @@ ${currentPrompt}
             </div>
           </div>
 
-          <div className="preview-body h-[600px] w-full bg-white">
+          <div className="preview-body h-[50vh] md:h-[600px] w-full bg-white">
             {isShowCode ? (
               <Editor
                 onChange={(newVal) => setCode(newVal)}
@@ -220,8 +224,8 @@ ${currentPrompt}
             )}
           </div>
         </div>
-      </div>
 
+      
       {/* --- THE MISSING MODAL SECTION --- */}
       {isInNewTab && (
         <div className="modelCon fixed inset-0 z-[999] bg-black bg-opacity-80 flex items-center justify-center">
@@ -229,7 +233,7 @@ ${currentPrompt}
             <div className="header w-full px-[50px] h-[70px] flex items-center justify-between border-b">
               <h3 className="font-[700]">Device Preview</h3>
 
-              <div className="icons flex items-center gap-[15px]">
+              <div className="icons flex flex-wrap items-center gap-3">
                 <div className="icon">
                   <RiComputerLine />
                 </div>
@@ -260,5 +264,3 @@ ${currentPrompt}
 };
 
 export default App;
-
-

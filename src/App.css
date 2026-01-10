@@ -260,3 +260,63 @@ body {
 .icon:hover {
   opacity: 0.8;
 }
+
+/*for the responsiveness*/
+/* Mobile / Tablet Responsiveness */
+@media (max-width: 1024px) {
+  .container {
+    padding: 20px 40px;
+  }
+
+  .inputBox {
+    width: 80vw !important;  /* Make input box smaller on tablets */
+  }
+
+  .preview {
+    width: 90vw !important;
+    margin-left: auto;
+    margin-right: auto;
+    height: 70vh;
+  }
+
+  .preview .header {
+    padding: 0 10px;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .icon {
+    padding: 6px;
+  }
+}
+
+@media (max-width: 768px) { /* Mobile devices */
+  .container {
+    padding: 15px 20px;
+  }
+
+  .inputBox {
+    width: 95vw !important;
+  }
+
+  .preview {
+    width: 95vw !important;
+    margin: 20px auto;
+    height: 60vh;
+  }
+
+  .preview .header {
+    flex-direction: column;
+    padding: 0 10px;
+  }
+
+  .icon {
+    padding: 5px;
+  }
+
+  .inputBox textarea {
+    height: 80px;
+    font-size: 14px;
+  }
+}
