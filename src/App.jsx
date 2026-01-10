@@ -103,7 +103,11 @@ ${currentPrompt}
 
       setCode(extractCode(response.text)); // ✅ updates website
     } catch (err) {
-      toast.error("Something went wrong. Try again!");
+      if (err.statusCode === 429) {
+        toast.error("Rate limit exceeded. Try again in a few seconds.");
+      } else {
+        toast.error("Something went wrong. Try again!");
+      }
     } finally {
       setLoading(false);
     }
@@ -162,70 +166,67 @@ ${currentPrompt}
         <p className="text-[20px] font-[700] mt-[18vh]">
           Your AI-Generated Website will appear here.
         </p>
-        
       </div>
-      
-       <div className="preview w-full max-w-[1200px] mx-auto mt-10">
 
-          <div className="header w-full min-h-[70px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 md:px-[50px]">
-            <h3 className="font-bold text-[16px]">Live Preview</h3>
+      <div className="preview w-full max-w-[1200px] mx-auto mt-10">
+        <div className="header w-full min-h-[70px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 md:px-[50px]">
+          <h3 className="font-bold text-[16px]">Live Preview</h3>
 
-            <div className="icons flex flex-wrap items-center gap-2 sm:gap-3">
-              <div
-                onClick={openInNewTab}
-                className="icon !w-[auto] !p-[12px] flex items-center gap-[10px]"
-              >
-                <span className="hidden sm:inline">Open in new tab</span>
-                <ImNewTab />
-              </div>
-
-              <div
-                onClick={downloadCode}
-                className="icon !w-[auto] !p-[12px] flex items-center gap-[10px]"
-              >
-                <span className="hidden sm:inline">Download</span>
-                <IoMdDownload />
-              </div>
-              <div
-                onClick={() => setIsShowCode(!isShowCode)}
-                className="icon !w-[auto] p-2 sm:p-[12px] flex items-center gap-2"
-              >
-                {isShowCode ? "Hide Code" : "Show & Edit Code"}{" "}
-                {isShowCode ? <FaEyeSlash /> : <BiSolidShow />}
-              </div>
+          <div className="icons flex flex-wrap items-center gap-2 sm:gap-3">
+            <div
+              onClick={openInNewTab}
+              className="icon !w-[auto] !p-[12px] flex items-center gap-[10px]"
+            >
+              <span className="hidden sm:inline">Open in new tab</span>
+              <ImNewTab />
             </div>
-          </div>
 
-          <div className="preview-body h-[50vh] md:h-[600px] w-full bg-white">
-            {isShowCode ? (
-              <Editor
-                onChange={(newVal) => setCode(newVal)}
-                height="100%"
-                theme={theme === "dark" ? "vs-dark" : "light"}
-                defaultLanguage="html"
-                value={code}
-              />
-            ) : loading ? (
-              <div className="w-full h-full flex items-center justify-center flex-col bg-[var(--bg-color)]">
-                <FadeLoader color="#9933ff" />
-                <h3 className="text-[23px] mt-4 font-semibold">
-                  <span className="bg-gradient-to-br from-violet-400 to-purple-600 bg-clip-text text-transparent">
-                    Generating
-                  </span>{" "}
-                  your website...
-                </h3>
-              </div>
-            ) : (
-              <iframe
-                srcDoc={code}
-                className="w-full h-full border-none"
-                title="preview"
-              ></iframe>
-            )}
+            <div
+              onClick={downloadCode}
+              className="icon !w-[auto] !p-[12px] flex items-center gap-[10px]"
+            >
+              <span className="hidden sm:inline">Download</span>
+              <IoMdDownload />
+            </div>
+            <div
+              onClick={() => setIsShowCode(!isShowCode)}
+              className="icon !w-[auto] p-2 sm:p-[12px] flex items-center gap-2"
+            >
+              {isShowCode ? "Hide Code" : "Show & Edit Code"}{" "}
+              {isShowCode ? <FaEyeSlash /> : <BiSolidShow />}
+            </div>
           </div>
         </div>
 
-      
+        <div className="preview-body h-[50vh] md:h-[600px] w-full bg-white">
+          {isShowCode ? (
+            <Editor
+              onChange={(newVal) => setCode(newVal)}
+              height="100%"
+              theme={theme === "dark" ? "vs-dark" : "light"}
+              defaultLanguage="html"
+              value={code}
+            />
+          ) : loading ? (
+            <div className="w-full h-full flex items-center justify-center flex-col bg-[var(--bg-color)]">
+              <FadeLoader color="#9933ff" />
+              <h3 className="text-[23px] mt-4 font-semibold">
+                <span className="bg-gradient-to-br from-violet-400 to-purple-600 bg-clip-text text-transparent">
+                  Generating
+                </span>{" "}
+                your website...
+              </h3>
+            </div>
+          ) : (
+            <iframe
+              srcDoc={code}
+              className="w-full h-full border-none"
+              title="preview"
+            ></iframe>
+          )}
+        </div>
+      </div>
+
       {/* --- THE MISSING MODAL SECTION --- */}
       {isInNewTab && (
         <div className="modelCon fixed inset-0 z-[999] bg-black bg-opacity-80 flex items-center justify-center">
