@@ -11,8 +11,6 @@ import { RiComputerLine } from "react-icons/ri";
 import { FaTabletAlt } from "react-icons/fa";
 import { ImMobile2 } from "react-icons/im";
 import { IoMdClose } from "react-icons/io";
-import { GoogleGenAI } from "@google/genai";
-import { API_KEY } from "./helper";
 import { toast } from "react-toastify";
 import { FadeLoader } from "react-spinners";
 
@@ -39,7 +37,7 @@ const App = () => {
     `
   );
 
-  const ai = new GoogleGenAI({ apiKey: API_KEY });
+  
 
   function extractCode(response) {
     const match = response.match(/```(?:\w+)?\n?([\s\S]*?)```/);
@@ -63,19 +61,19 @@ const App = () => {
     }
   };
   async function getResponse() {
-    if (loading) return; // prevent double click
+  if (loading) return; // prevent double click
 
-    if (prompt.trim() === "") {
-      toast.error("Please enter a prompt!");
-      return;
-    }
+  if (prompt.trim() === "") {
+    toast.error("Please enter a prompt!");
+    return;
+  }
 
-    const currentPrompt = prompt; // store prompt
-    setPrompt(""); // ✅ clear input immediately
-    setLoading(true);
+  const currentPrompt = prompt; // store prompt
+  setPrompt(""); // clear input immediately
+  setLoading(true);
 
-    try {
-      const text_prompt = `
+  try {
+    const text_prompt = `
 You are an expert frontend developer and UI/UX designer.
 
 Below is the CURRENT website HTML code:
@@ -96,22 +94,36 @@ User update request:
 ${currentPrompt}
 `;
 
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: text_prompt,
-      });
+    const response = await fetch("/api/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ prompt: text_prompt }),
+    });
 
-      setCode(extractCode(response.text)); // ✅ updates website
-    } catch (err) {
-      if (err.statusCode === 429) {
+    const data = await response.json();
+
+    if (!response.ok) {
+      if (response.status === 429) {
         toast.error("Rate limit exceeded. Try again in a few seconds.");
+      } else if (response.status === 403) {
+        toast.error("API access denied.");
       } else {
-        toast.error("Something went wrong. Try again!");
+        toast.error(data.error || "Something went wrong. Try again!");
       }
-    } finally {
-      setLoading(false);
+      return;
     }
+
+    setCode(extractCode(data.text));
+  } catch (err) {
+    console.error(err);
+    toast.error("Network error. Please try again.");
+  } finally {
+    setLoading(false);
   }
+}
+
 
   const openInNewTab = () => {
     const blob = new Blob([code], { type: "text/html" });
